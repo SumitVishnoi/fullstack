@@ -44,6 +44,7 @@ export const register = async (req, res) => {
       success: true,
       message: "registered",
       user: {
+        _id: user._id,
         name: user.name,
         email: user.email,
       },
@@ -99,6 +100,7 @@ export const login = async (req, res) => {
       success: true,
       message: "Logged in",
       user: {
+        _id: user._id,
         name: user.name,
         email: user.email,
       },
