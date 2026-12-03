@@ -1,142 +1,136 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router";
-import { Mail, Lock, Eye, EyeOff } from "lucide-react";
+import { Link, useNavigate } from "react-router";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import { useAuth } from "../hook/useAuth";
+
+const getErrorMessage = (error) =>
+  error.response?.data?.message || error.message || "Unable to log in. Please try again.";
 
 const Login = () => {
   const navigate = useNavigate();
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-  });
-
-  const [showPassword, setShowPassword] = useState(false);
   const { handleLoginUser, loading, user } = useAuth();
+  const [form, setForm] = useState({ email: "", password: "" });
+  const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleChange = (e) => {
-    const { name, value } = e.target;
+  useEffect(() => {
+    if (user && !loading) navigate("/dashboard", { replace: true });
+  }, [user, loading, navigate]);
 
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((currentForm) => ({ ...currentForm, [name]: value }));
+    setError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setError("");
 
     try {
       await handleLoginUser(form);
-    } catch (error) {
-      console.error(error);
+      navigate("/dashboard", { replace: true });
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-
-  useEffect(() => {
-    if (user && !loading) {
-      navigate("/dashboard");
-    }
-  }, [user, loading, navigate]);
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-blue-100 flex items-center justify-center px-5">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8">
-        {/* Heading */}
-        <h1 className="text-3xl font-bold text-center">Login</h1>
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-100 via-white to-blue-100 px-5 py-10">
+      <section className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl sm:p-10">
+        <h1 className="text-center text-3xl font-bold text-slate-900">Welcome back</h1>
+        <p className="mb-8 mt-2 text-center text-slate-500">
+          Log in to continue to your account.
+        </p>
 
-        <p className="text-gray-500 text-center mt-2 mb-8">Welcome back</p>
+        {error && (
+          <p
+            className="mb-5 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
 
-        {/* OR Divider */}
-        <div className="flex items-center my-6">
-          <div className="flex-1 border-t"></div>
-
-          <span className="px-4 text-sm text-gray-500">OR</span>
-
-          <div className="flex-1 border-t"></div>
-        </div>
-
-        {/* Login Form */}
         <form onSubmit={handleSubmit} className="space-y-5">
-          {/* Email */}
           <div>
-            <label className="text-sm font-medium">Email</label>
-
+            <label htmlFor="login-email" className="text-sm font-medium text-slate-700">
+              Email
+            </label>
             <div className="relative mt-1">
-              <Mail className="absolute left-3 top-3 text-gray-400" size={18} />
-
+              <Mail
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                size={18}
+              />
               <input
+                id="login-email"
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full border rounded-xl pl-10 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="example@gmail.com"
+                autoComplete="email"
+                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                placeholder="you@example.com"
                 required
               />
             </div>
           </div>
 
-          {/* Password */}
           <div>
-            <label className="text-sm font-medium">Password</label>
-
+            <label htmlFor="login-password" className="text-sm font-medium text-slate-700">
+              Password
+            </label>
             <div className="relative mt-1">
-              <Lock className="absolute left-3 top-3 text-gray-400" size={18} />
-
+              <Lock
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                size={18}
+              />
               <input
+                id="login-password"
                 type={showPassword ? "text" : "password"}
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                className="w-full border rounded-xl pl-10 pr-10 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="********"
+                autoComplete="current-password"
+                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                placeholder="Enter your password"
                 required
               />
-
-              {/* Show / Hide Password */}
               <button
                 type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-3 text-gray-500 hover:text-gray-700"
+                onClick={() => setShowPassword((isVisible) => !isVisible)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
               >
-                {showPassword ? <Eye size={18} /> : <EyeOff size={18} />}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
-            </div>
-
-            {/* Forgot Password */}
-            <div className="flex justify-end mt-2">
-              <Link
-                to="/forgot-password"
-                className="text-sm text-indigo-600 hover:text-indigo-700 font-medium"
-              >
-                Forgot Password?
-              </Link>
             </div>
           </div>
 
-          {/* Login Button */}
           <button
             type="submit"
-            disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-3 font-semibold transition disabled:opacity-50"
+            disabled={isSubmitting || loading}
+            className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading ? "Logging in..." : "Login"}
+            {isSubmitting ? "Logging in..." : "Log in"}
           </button>
         </form>
 
-        {/* Register */}
-        <p className="text-center mt-6 text-gray-600">
-          Don't have an account?
-          <Link
-            to="/register"
-            className="text-indigo-600 ml-1 font-semibold hover:text-indigo-700"
-          >
+        <p className="mt-6 text-center text-sm text-slate-600">
+          Don&apos;t have an account?
+          <Link to="/register" className="ml-1 font-semibold text-indigo-600 hover:text-indigo-700">
             Register
           </Link>
         </p>
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 

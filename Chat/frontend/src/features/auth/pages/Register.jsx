@@ -1,187 +1,158 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import {
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  User,
-} from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, User } from "lucide-react";
 import { useAuth } from "../hook/useAuth";
 
+const getErrorMessage = (error) =>
+  error.response?.data?.message || error.message || "Unable to create your account. Please try again.";
 
 const Register = () => {
   const navigate = useNavigate();
-
-  const [loading, setLoading] = useState(false);
-
+  const { handleRegisterUser, loading, user } = useAuth();
+  const [form, setForm] = useState({ name: "", email: "", password: "" });
   const [showPassword, setShowPassword] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState("");
 
-  const {handleRegisterUser} = useAuth()
+  useEffect(() => {
+    if (user && !loading) navigate("/dashboard", { replace: true });
+  }, [user, loading, navigate]);
 
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    password: ""
-  });
-
-  const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
-    });
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((currentForm) => ({ ...currentForm, [name]: value }));
+    setError("");
   };
 
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
+    setIsSubmitting(true);
+    setError("");
 
     try {
-      setLoading(true);
-
-      await handleRegisterUser({
-        name: form.name,
-        email: form.email,
-        password: form.password,
-      });
-
-      navigate("/login");
-    } catch (err) {
-      console.log(err)
+      await handleRegisterUser(form);
+      navigate("/dashboard", { replace: true });
+    } catch (requestError) {
+      setError(getErrorMessage(requestError));
     } finally {
-      setLoading(false);
+      setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-100 via-white to-blue-100 flex items-center justify-center px-5">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-br from-indigo-100 via-white to-blue-100 px-5 py-10">
+      <section className="w-full max-w-md rounded-3xl bg-white p-8 shadow-xl sm:p-10">
+        <h1 className="text-center text-3xl font-bold text-slate-900">Create account</h1>
+        <p className="mb-8 mt-2 text-center text-slate-500">Join us and start a conversation.</p>
 
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl p-8">
+        {error && (
+          <p
+            className="mb-5 rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-700"
+            role="alert"
+          >
+            {error}
+          </p>
+        )}
 
-        <h1 className="text-3xl font-bold text-center">
-          Create Account
-        </h1>
-
-        <p className="text-gray-500 text-center mt-2 mb-8">
-          Join us today
-        </p>
-
-        <div className="flex items-center my-6">
-          <div className="flex-1 border-t"></div>
-
-          <span className="px-4 text-sm text-gray-500">
-            OR
-          </span>
-
-          <div className="flex-1 border-t"></div>
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-5"
-        >
+        <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="text-sm font-medium">
-              Full Name
+            <label htmlFor="register-name" className="text-sm font-medium text-slate-700">
+              Full name
             </label>
-
             <div className="relative mt-1">
               <User
-                className="absolute left-3 top-3 text-gray-400"
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 size={18}
               />
-
               <input
+                id="register-name"
+                type="text"
                 name="name"
                 value={form.name}
                 onChange={handleChange}
-                className="w-full border rounded-xl pl-10 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="John Doe"
+                autoComplete="name"
+                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                placeholder="Your name"
+                required
               />
             </div>
           </div>
 
           <div>
-            <label className="text-sm font-medium">
+            <label htmlFor="register-email" className="text-sm font-medium text-slate-700">
               Email
             </label>
-
             <div className="relative mt-1">
               <Mail
-                className="absolute left-3 top-3 text-gray-400"
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 size={18}
               />
-
               <input
+                id="register-email"
                 type="email"
                 name="email"
                 value={form.email}
                 onChange={handleChange}
-                className="w-full border rounded-xl pl-10 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="example@gmail.com"
+                autoComplete="email"
+                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-4 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                placeholder="you@example.com"
+                required
               />
             </div>
           </div>
 
           <div>
-            <label className="text-sm font-medium">
+            <label htmlFor="register-password" className="text-sm font-medium text-slate-700">
               Password
             </label>
-
             <div className="relative mt-1">
-
               <Lock
-                className="absolute left-3 top-3 text-gray-400"
+                aria-hidden="true"
+                className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
                 size={18}
               />
-
               <input
+                id="register-password"
                 type={showPassword ? "text" : "password"}
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                className="w-full border rounded-xl pl-10 pr-10 py-3 outline-none focus:ring-2 focus:ring-indigo-500"
-                placeholder="********"
+                autoComplete="new-password"
+                className="w-full rounded-xl border border-slate-200 py-3 pl-10 pr-12 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                placeholder="Create a password"
+                required
               />
-
               <button
                 type="button"
-                onClick={() =>
-                  setShowPassword(!showPassword)
-                }
-                className="absolute right-3 top-3"
+                onClick={() => setShowPassword((isVisible) => !isVisible)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-700"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
               >
-                {showPassword ? (
-                  <EyeOff size={18} />
-                ) : (
-                  <Eye size={18} />
-                )}
+                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
               </button>
             </div>
           </div>
 
           <button
-            disabled={loading}
-            className="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-3 font-semibold transition disabled:opacity-50"
+            type="submit"
+            disabled={isSubmitting || loading}
+            className="w-full rounded-xl bg-indigo-600 py-3 font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            {loading
-              ? "Creating Account..."
-              : "Create Account"}
+            {isSubmitting ? "Creating account..." : "Create account"}
           </button>
         </form>
 
-        <p className="text-center mt-6 text-gray-600">
+        <p className="mt-6 text-center text-sm text-slate-600">
           Already have an account?
-
-          <Link
-            to="/login"
-            className="text-indigo-600 ml-1 font-semibold"
-          >
-            Login
+          <Link to="/login" className="ml-1 font-semibold text-indigo-600 hover:text-indigo-700">
+            Log in
           </Link>
         </p>
-
-      </div>
-    </div>
+      </section>
+    </main>
   );
 };
 

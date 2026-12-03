@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react";
-import { useNavigate } from "react-router";
 import { MessageCircle } from "lucide-react";
 import ChatSidebar from "../components/ChatSidebar";
 import ConversationHeader from "../components/ConversationHeader";
@@ -9,8 +8,7 @@ import { useChat } from "../hook/useChat";
 import { useAuth } from "../../auth/hook/useAuth";
 
 const Dashboard = () => {
-  const navigate = useNavigate();
-  const { user, handleLogoutUser } = useAuth();
+  const { user } = useAuth();
   const {
     contacts,
     messages,
@@ -34,15 +32,6 @@ const Dashboard = () => {
     [handleSendMessage, selectedContact?._id],
   );
 
-  const handleLogout = async () => {
-    try {
-      await handleLogoutUser();
-      navigate("/login");
-    } catch (logoutError) {
-      setError(logoutError.response?.data?.message || "Unable to log out. Please try again.");
-    }
-  };
-
   return (
     <main className="min-h-dvh bg-[#f4f6fb] p-0 text-slate-900 sm:p-4 lg:p-6">
       <div className="mx-auto flex h-dvh min-h-[560px] max-w-[1440px] overflow-hidden bg-white shadow-xl shadow-slate-200/60 sm:h-[calc(100dvh-32px)] sm:rounded-[26px] sm:border sm:border-white">
@@ -51,7 +40,6 @@ const Dashboard = () => {
             contacts={contacts}
             contactsError={contactsError}
             contactsLoading={contactsLoading}
-            onLogout={handleLogout}
             onSelectContact={(contact) => {
               setError("");
               setSelectedContact(contact);
