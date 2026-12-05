@@ -1,5 +1,5 @@
 import express from  "express"
-import { getMe, login, logout, register } from "../controllers/auth.controller.js"
+import { getAllUsers, getMe, login, logout, register } from "../controllers/auth.controller.js"
 import { authenticateUser } from "../middlewares/auth.middleware.js"
 
 const router = express.Router()
@@ -29,5 +29,11 @@ router.get("/logout", authenticateUser, logout)
  * @access Private
  */
 router.get("/me", authenticateUser, getMe)
+
+/**
+ * @route GET /api/auth/
+ * @description fetch all the users except loggedin user
+ */
+router.get("/", authenticateUser, getAllUsers)
 
 export default router

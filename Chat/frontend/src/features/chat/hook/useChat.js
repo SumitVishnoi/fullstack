@@ -1,7 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   deleteMessage,
-  getContacts,
   getMessages,
   sendMessage,
   updateMessage,
@@ -11,33 +10,11 @@ const getErrorMessage = (error) =>
   error.response?.data?.message || error.message || "Something went wrong";
 
 export const useChat = () => {
-  const [contacts, setContacts] = useState([]);
   const [messages, setMessages] = useState([]);
-  const [contactsLoading, setContactsLoading] = useState(true);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const [contactsError, setContactsError] = useState("");
   const requestId = useRef(0);
-
-  useEffect(() => {
-    let active = true;
-
-    getContacts()
-      .then((response) => {
-        if (active) setContacts(response.data);
-      })
-      .catch((requestError) => {
-        if (active) setContactsError(getErrorMessage(requestError));
-      })
-      .finally(() => {
-        if (active) setContactsLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   const handleGetMessages = useCallback(async (userId) => {
     const currentRequestId = ++requestId.current;
@@ -85,10 +62,7 @@ export const useChat = () => {
   }, []);
 
   return {
-    contacts,
     messages,
-    contactsLoading,
-    contactsError,
     messagesLoading,
     sending,
     error,

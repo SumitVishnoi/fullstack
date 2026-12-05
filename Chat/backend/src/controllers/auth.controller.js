@@ -1,6 +1,5 @@
 import { generateToken } from "../config/token.js";
 import userModel from "../models/user.model.js";
-import bcrypt from "bcrypt";
 
 //REGISTER
 export const register = async (req, res) => {
@@ -174,3 +173,22 @@ export const getMe = async (req, res) => {
         });
     }
 };
+
+//GET ALL USERS
+export const getAllUsers = async (req, res)=> {
+  try {
+    const users = await userModel.find({
+      _id: { $ne: req.user._id}
+    }).select("-password")
+      
+    return res.status(200).json({
+      success: true,
+      users
+    })
+  } catch (error) {
+    return res.status(500).json({
+      success: false,
+      message: "Invalid server error"
+    })
+  }
+}

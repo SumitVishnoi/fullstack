@@ -2,24 +2,6 @@ import mongoose from "mongoose";
 import messageModel from "../models/message.model.js";
 import userModel from "../models/user.model.js";
 
-export const getContacts = async (req, res) => {
-  try {
-    const contacts = await userModel
-      .find({ _id: { $ne: req.user._id } })
-      .select("name email")
-      .sort({ name: 1 })
-      .lean();
-
-    return res.status(200).json({ success: true, data: contacts });
-  } catch (error) {
-    console.error("getContacts error:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Unable to load contacts",
-    });
-  }
-};
-
 export const getMessages = async (req, res) => {
   try {
     const { userId } = req.params;

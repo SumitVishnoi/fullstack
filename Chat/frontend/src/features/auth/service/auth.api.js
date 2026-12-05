@@ -28,3 +28,9 @@ export const currentUser = async () => {
 
     return response.data
 }
+
+export const getAllUsers = async ()=>{
+  const response = await authApiInstance.get("/auth")
+
+  return response.data
+}

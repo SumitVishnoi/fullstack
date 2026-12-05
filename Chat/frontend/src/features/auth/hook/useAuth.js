@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import {
   currentUser,
+  getAllUsers,
   loginUser,
   logoutUser,
   registerUser,
@@ -27,7 +28,10 @@ export const useAuth = () => {
     setUser(null);
   };
 
-  console.log(user);
+  const handleGetAllUsers = async ()=> {
+    const data = await getAllUsers();
+    console.log(data)
+  }
 
   const handleCurrenttUser = async () => {
     try {
@@ -49,5 +53,6 @@ export const useAuth = () => {
     handleLoginUser,
     handleLogoutUser,
     handleCurrenttUser,
+    handleGetAllUsers
   };
 };
